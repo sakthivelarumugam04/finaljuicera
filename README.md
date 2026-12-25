@@ -11,6 +11,14 @@ React + Vite, GSAP ScrollTrigger, Lenis, Framer Motion and Three.js (pinned to 0
 - `src/Shop.jsx`: grid, search, filter, details, cart and checkout.
 - `src/scenes.js`: drawn pour, cut and splash scenes (canvas 2D).
 
+## Scroll sync between devices
+1. `npm run dev`, then open the `Network:` address it prints on both devices (same Wi-Fi).
+2. Tap **Sync scroll** on both. Scroll either one and the other follows.
+
+Add `?room=anything` to the address on both to keep a separate pair. The relay lives in the Vite dev and preview
+servers (`sync-relay.js`). A static host cannot run it: deploy `syncRelay` on a Node server there.
+It has no authentication, so anyone who can reach the server and knows the room name can join.
+
 ## Video clips
 Put MP4s in `public/video/` and set the paths in `MEDIA`. `fruit` and `blend` are scrubbed by scroll, so encode them
 with frequent keyframes: `ffmpeg -i in.mp4 -an -g 6 -movflags +faststart out.mp4`.

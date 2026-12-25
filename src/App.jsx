@@ -5,6 +5,7 @@ import { heroScene, fruitScene, finaleScene, droplets } from './scenes.js';
 import { Scene, FruitField, Story, BottleCanvas } from './bottles.jsx';
 import Transform from './Transform.jsx';
 import Blender3D from './Blender.jsx';
+import SyncButton from './sync.jsx';
 import { Products, Details, Cart, Checkout, totals } from './Shop.jsx';
 import { hasGsap, gsap, ScrollTrigger, reduced, useSmoothScroll, scrollToId, scrollToY } from './hooks.js';
 
@@ -84,7 +85,7 @@ export default function App() {
 
         <Transform />
 
-        <Products onAdd={change} onOpen={setJuice} query={query} setQuery={setQuery} />
+        <Products cart={cart} onAdd={change} onView={() => setOpen(true)} onOpen={setJuice} query={query} setQuery={setQuery} />
 
         <section id="why" className="why">
           <FruitField items={[['strawberry', 0.07, 0.14, 0.7, 1], ['lime', 0.93, 0.18, 0.7, 1.4], ['mango', 0.91, 0.9, 0.8, 1.2], ['pineapple', 0.07, 0.86, 0.75, 1]]} />
@@ -118,7 +119,8 @@ export default function App() {
         <small>© 2026 JUICERA · Demo store with sample products and contact details.</small>
       </footer>
       <Cart cart={cart} change={change} remove={remove} open={open} close={() => setOpen(false)} checkout={() => { setOpen(false); goto('#checkout'); }} />
-      <Details juice={juice} close={() => setJuice(null)} onAdd={change} />
+      <Details juice={juice} cart={cart} close={() => setJuice(null)} onAdd={change} onView={() => { setJuice(null); setOpen(true); }} />
+      <SyncButton />
       {checkout && <Checkout cart={cart} clear={() => setCart({})} exit={() => goto('#store')} />}
     </>
   );

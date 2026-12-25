@@ -1,5 +1,5 @@
 // Product grid, search and filter, details modal, cart drawer and checkout.
-import React, { useEffect, useRef, useState } from 'react';
+import React, { useRef, useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { JUICES } from './data.js';
 import { BottleCanvas } from './bottles.jsx';
@@ -22,20 +22,29 @@ function Stepper({ value, onChange, label }) {
   );
 }
 
-function Buy({ juice, onAdd }) {
-  const [qty, setQty] = useState(1), [added, setAdded] = useState(false), timer = useRef(0);
-  useEffect(() => () => clearTimeout(timer.current), []);
-  const add = () => { onAdd(juice.id, qty); setQty(1); setAdded(true); clearTimeout(timer.current); timer.current = setTimeout(() => setAdded(false), 1200); };
+// Not in the cart: pick a quantity, then add. In the cart: the stepper IS the cart quantity.
+function Buy({ juice, inCart, onChange, onView }) {
+  const [qty, setQty] = useState(1);
+  const add = () => { onChange(juice.id, qty); setQty(1); };
   return (
     <div className="buy">
       <strong>₹{juice.price}</strong>
-      <Stepper value={qty} label="quantity" onChange={(d) => setQty((q) => Math.min(20, Math.max(1, q + d)))} />
-      <button className="add" onClick={add}>{added ? 'Added ✓' : 'Add to Cart'}</button>
+      {inCart ? (
+        <>
+          <Stepper value={inCart} label={juice.name + ' in cart'} onChange={(d) => onChange(juice.id, d)} />
+          <button className="add in" onClick={onView}>In cart · View</button>
+        </>
+      ) : (
+        <>
+          <Stepper value={qty} label="quantity" onChange={(d) => setQty((q) => Math.min(20, Math.max(1, q + d)))} />
+          <button className="add" onClick={add}>Add to Cart</button>
+        </>
+      )}
     </div>
   );
 }
 
-function Card({ juice, onAdd, onOpen }) {
+function Card({ juice, inCart, onAdd, onView, onOpen }) {
   const tilt = useRef([0, 0]), card = useRef(null);
   const move = (e) => {
     if (e.pointerType !== 'mouse') return;
@@ -48,12 +57,12 @@ function Card({ juice, onAdd, onOpen }) {
       <button className="peek" onClick={() => onOpen(juice)} aria-label={'View details for ' + juice.name}><BottleCanvas juice={juice} tilt={tilt} /></button>
       <h3>{juice.name}</h3><p>{juice.desc}</p>
       <small>{juice.ingredients.join(' · ')}</small>
-      <Buy juice={juice} onAdd={onAdd} />
+      <Buy juice={juice} inCart={inCart} onChange={onAdd} onView={onView} />
     </article>
   );
 }
 
-export function Products({ onAdd, onOpen, query, setQuery }) {
+export function Products({ cart, onAdd, onView, onOpen, query, setQuery }) {
   const [family, setFamily] = useState('All');
   const q = query.trim().toLowerCase();
   const list = JUICES.filter((j) => (family === 'All' || j.family === family) && (j.name + ' ' + j.ingredients.join(' ')).toLowerCase().includes(q));
@@ -67,13 +76,13 @@ export function Products({ onAdd, onOpen, query, setQuery }) {
           {['All', 'Citrus', 'Tropical', 'Berry', 'Green'].map((f) => <button key={f} aria-pressed={f === family} onClick={() => setFamily(f)}>{f}</button>)}
         </div>
       </div>
-      <div className="grid">{list.map((j) => <Card key={j.id} juice={j} onAdd={onAdd} onOpen={onOpen} />)}</div>
+      <div className="grid">{list.map((j) => <Card key={j.id} juice={j} inCart={cart[j.id] || 0} onAdd={onAdd} onView={onView} onOpen={onOpen} />)}</div>
       {!list.length && <p className="none">No juice matches that. <button onClick={() => { setQuery(''); setFamily('All'); }}>Show all</button></p>}
     </section>
   );
 }
 
-export function Details({ juice, close, onAdd }) {
+export function Details({ juice, cart, close, onAdd, onView }) {
   return (
     <AnimatePresence>
       {juice && (
@@ -84,7 +93,7 @@ export function Details({ juice, close, onAdd }) {
             <div>
               <h3>{juice.name}</h3><p>{juice.desc}</p>
               <dl><dt>Ingredients</dt><dd>{juice.ingredients.join(', ')}</dd><dt>Size</dt><dd>{juice.size}</dd><dt>Keep</dt><dd>Refrigerated. Shake before drinking.</dd></dl>
-              <Buy juice={juice} onAdd={onAdd} />
+              <Buy key={juice.id} juice={juice} inCart={cart[juice.id] || 0} onChange={onAdd} onView={onView} />
             </div>
           </motion.div>
         </motion.div>
@@ -105,7 +114,7 @@ export function Cart({ cart, change, remove, open, close, checkout }) {
           {lines.map((j) => (
             <div className="line" key={j.id}>
               <i style={{ background: j.color }} />
-              <div><b>{j.name}</b><span>₹{j.price * j.qty}</span><button onClick={() => remove(j.id)}>Remove</button></div>
+              <div><b>{j.name}</b><span>₹{j.price * j.qty}</span><button className="remove" onClick={() => remove(j.id)}>Remove</button></div>
               <Stepper value={j.qty} label={j.name} onChange={(d) => change(j.id, d)} />
             </div>
           ))}

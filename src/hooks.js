@@ -25,6 +25,8 @@ export function useSmoothScroll(locked) {
 export function scrollToY(y) {
   if (lenis) lenis.scrollTo(y, { duration: 1.4 }); else window.scrollTo({ top: y, behavior: reduced() ? 'auto' : 'smooth' });
 }
+// Used when mirroring another device: quick glide, no long easing.
+export function followTo(y) { if (lenis) lenis.scrollTo(y, { lerp: 0.25 }); else window.scrollTo({ top: y, behavior: 'auto' }); }
 export const scrollToId = (id) => { const el = document.getElementById(id); if (el) scrollToY(el.getBoundingClientRect().top + window.scrollY); };
 
 // True once the element is close to the viewport, so heavy 3D is built lazily.
