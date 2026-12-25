@@ -1,19 +1,21 @@
-# React + Vite
+# JUICERA
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+React + Vite, GSAP ScrollTrigger, Lenis, Framer Motion and Three.js (pinned to 0.128.0).
 
-Currently, two official plugins are available:
+    npm install
+    npm run dev
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- `src/data.js`: products, flavours, sample prices (INR) and `MEDIA` slots for video clips.
+- `src/Transform.jsx`: the pinned bottle flavour transformation.
+- `src/Blender.jsx`: the 3D blender. `src/three.js`: fruit and bottle models.
+- `src/Shop.jsx`: grid, search, filter, details, cart and checkout.
+- `src/scenes.js`: drawn pour, cut and splash scenes (canvas 2D).
 
-## React Compiler
+## Video clips
+Put MP4s in `public/video/` and set the paths in `MEDIA`. `fruit` and `blend` are scrubbed by scroll, so encode them
+with frequent keyframes: `ffmpeg -i in.mp4 -an -g 6 -movflags +faststart out.mp4`.
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
-
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
-
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Notes
+Three.js is used directly, not through React Three Fiber. Models are procedural, so there are no GLB files to load.
+Pinning uses CSS `position: sticky` with ScrollTrigger driving progress. Checkout is a demo: no payment, no backend.
+Contact details and prices are placeholders.
